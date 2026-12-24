@@ -6,6 +6,9 @@ Ask *"Which city will have the worst air next week, and why?"* and PulseCast ans
 forecasts and data, not from guesswork: an LLM agent calls SQL and forecasting tools over a DuckDB
 database, then explains the result in plain language.
 
+![PulseCast dashboard on live data, with a forecast card per city and each day's chance of poor air](docs/img/dashboard.png)
+*The dashboard on live OpenAQ data, 24 December 2026.*
+
 ![Last 60 days and the 30-day forecast](docs/img/forecast_30d.png)
 
 ## Why
