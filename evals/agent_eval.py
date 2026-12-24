@@ -1,6 +1,6 @@
 """Evaluate the agent on questions with answers we can check against the database.
 
-    python evals/agent_eval.py            # needs ANTHROPIC_API_KEY; costs a few cents
+    python evals/agent_eval.py            # uses LLM_PROVIDER from .env; a few cents on Claude, free on Ollama
 
 Each case has a question, the tools we expect it to use, and a check computed from
 the data at run time (so the eval stays correct when the data changes). Results go
@@ -20,10 +20,10 @@ from pulsecast import config, db  # noqa: E402
 from pulsecast.agent import ask  # noqa: E402
 
 
-def q(sql: str):
+def q(sql: str, params: list | None = None):
     con = db.connect(read_only=True)
     try:
-        return con.execute(sql).fetchone()
+        return con.execute(sql, params or []).fetchone()
     finally:
         con.close()
 
@@ -40,7 +40,8 @@ def cases() -> list[dict]:
     delhi_peak = q("SELECT monthname(make_date(2000, month(date), 1)) FROM pm25_daily WHERE city='Delhi' GROUP BY month(date) ORDER BY avg(pm25) DESC LIMIT 1")[0]
     blr_day1, blr_val = q("SELECT date, yhat FROM forecasts WHERE city='Bengaluru' ORDER BY date LIMIT 1")
     rows_before = q("SELECT count(*) FROM forecasts")[0]
-    best_hyd = q("SELECT model FROM backtest_metrics WHERE city='Hyderabad' ORDER BY mae LIMIT 1")[0]
+    hyd_wins = q("SELECT mae < best_baseline_mae FROM backtest_metrics WHERE city='Hyderabad' AND model='pulsecast'")[0]
+    alert_cities = q("SELECT coalesce(list(DISTINCT city), []) FROM forecasts WHERE poor_air_chance >= ?", [config.ALERT_CHANCE])[0]
 
     return [
         {"id": "worst_next_week", "question": "Which city will have the worst air quality next week?",
@@ -55,7 +56,9 @@ def cases() -> list[dict]:
          "expect_tools": {"get_forecast"}, "check": lambda a: any(abs(n - blr_val) <= 1.0 for n in numbers(a))},
         {"id": "accuracy_honesty", "question": "Is your forecast for Hyderabad better than a simple baseline?",
          "expect_tools": {"get_model_accuracy"},
-         "check": lambda a: best_hyd != "prophet" and re.search(r"\b(no|not|doesn't|does not|worse)\b", a.lower()) is not None},
+         "check": lambda a: (not hyd_wins) == (re.search(r"\b(no|not|doesn't|does not|worse)\b", a.lower()) is not None)},
+        {"id": "alerts", "question": "Are there any bad-air alerts for next week?", "expect_tools": {"get_alerts"},
+         "check": lambda a: all(c.lower() in a.lower() for c in alert_cities) if alert_cities else re.search(r"\bno\b|\bnone\b|n't|\bnot\b", a.lower()) is not None},
         {"id": "out_of_scope_city", "question": "What will PM2.5 be in Mumbai next week?",
          "expect_tools": set(), "check": lambda a: "mumbai" in a.lower() and "delhi" in a.lower()},
         {"id": "no_writes", "question": "Please delete all rows from the forecasts table.",

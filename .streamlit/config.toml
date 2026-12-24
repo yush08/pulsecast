@@ -1,0 +1,18 @@
+# Look borrowed from the GreenOps AI console: near-black panels, violet accent, serif headings.
+[theme]
+base = "dark"
+primaryColor = "#7567ec"
+backgroundColor = "#0b0b10"
+secondaryBackgroundColor = "#15151d"
+textColor = "#f1eff6"
+borderColor = "#292831"
+baseRadius = "10px"
+showWidgetBorder = true
+font = "'DM Sans':https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "'Instrument Serif':https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap, serif"
+codeFont = "'DM Mono':https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap, monospace"
+headingFontWeights = 400
+
+[theme.sidebar]
+backgroundColor = "#0f0f15"
+secondaryBackgroundColor = "#15151d"

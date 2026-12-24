@@ -1,0 +1,13 @@
+city,rule,days,poor_days,alerts,hits,caught,right
+ALL,PulseCast alert,945,207,203,169,0.816,0.833
+ALL,Simple rule,945,207,189,158,0.763,0.836
+Bengaluru,PulseCast alert,189,2,0,0,0.0,
+Bengaluru,Simple rule,189,2,0,0,0.0,
+Chennai,PulseCast alert,189,18,1,1,0.056,1.0
+Chennai,Simple rule,189,18,7,6,0.333,0.857
+Delhi,PulseCast alert,189,96,104,86,0.896,0.827
+Delhi,Simple rule,189,96,91,76,0.792,0.835
+Hyderabad,PulseCast alert,189,0,1,0,,0.0
+Hyderabad,Simple rule,189,0,0,0,,
+Lucknow,PulseCast alert,189,91,97,82,0.901,0.845
+Lucknow,Simple rule,189,91,91,76,0.835,0.835

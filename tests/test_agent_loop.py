@@ -70,3 +70,19 @@ def test_fallbacks_use_beta_endpoint(monkeypatch):
     agent.ask("hi", client=client)
     assert client.sent[0]["fallbacks"] == "default"
     assert client.sent[0]["model"] == config.CLAUDE_MODEL
+
+
+def test_history_stays_valid_after_an_unfinished_turn(monkeypatch):
+    monkeypatch.setattr(config, "CLAUDE_FALLBACKS", "off")
+    earlier = [{"role": "user", "content": "hi"}, {"role": "assistant", "content": [block_text("hello")]}]
+    unfinished = [
+        ([], "refusal"),
+        ([block_tool("t1", "run_sql", {"query": "sel"})], "max_tokens"),  # cut off mid tool call
+        ([], "end_turn"),
+    ]
+    for response in unfinished:
+        r = agent.ask("x", history=earlier, client=FakeClient([response]))
+        assert r.messages == earlier, response
+    # a text answer that was cut short is still valid history
+    r = agent.ask("x", history=earlier, client=FakeClient([([block_text("Delhi is")], "max_tokens")]))
+    assert len(r.messages) == 4 and "cut short" in r.answer

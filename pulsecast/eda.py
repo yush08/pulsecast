@@ -34,11 +34,12 @@ def seasonal_profile(con) -> pd.DataFrame:
 def plot_trend(df: pd.DataFrame) -> None:
     fig, ax = plt.subplots(figsize=(11, 4.6))
     for city in config.CITIES:
-        g = df[df.city == city]
-        ax.plot(g.month, g.pm25, color=CITY_COLORS[city], linewidth=2, label=city)
-    ax.axvspan(pd.Timestamp(config.LOCKDOWN_START), pd.Timestamp(config.LOCKDOWN_END), color="#eeeeee", zorder=0)
-    ax.text(pd.Timestamp(config.LOCKDOWN_START), ax.get_ylim()[1] * 0.92, " 2020 lockdown", color="#666666", fontsize=9)
-    style(ax, "Monthly average PM2.5, 2015–2020: winter peaks every year, Delhi and Lucknow highest")
+        g = df[df.city == city].set_index("month").pm25.asfreq("MS")  # missing months break the line
+        ax.plot(g.index, g, color=CITY_COLORS[city], linewidth=2, label=city)
+    if df.month.min() <= pd.Timestamp(config.LOCKDOWN_START) <= df.month.max():
+        ax.axvspan(pd.Timestamp(config.LOCKDOWN_START), pd.Timestamp(config.LOCKDOWN_END), color="#eeeeee", zorder=0)
+        ax.text(pd.Timestamp(config.LOCKDOWN_START), ax.get_ylim()[1] * 0.92, " 2020 lockdown", color="#666666", fontsize=9)
+    style(ax, f"Monthly average PM2.5, {df.month.min():%Y}–{df.month.max():%Y}: winter peaks every year, Delhi and Lucknow highest")
     ax.legend(frameon=False, ncol=5, loc="upper left", bbox_to_anchor=(0, -0.08))
     save(fig, config.IMG_DIR / "trend_monthly.png")
 

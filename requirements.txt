@@ -7,7 +7,7 @@ matplotlib>=3.8
 requests>=2.31
 
 # Dashboard
-streamlit>=1.46
+streamlit>=1.69
 altair>=5.0
 
 # AI agent

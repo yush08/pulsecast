@@ -18,7 +18,7 @@ Daily mean PM2.5 (µg/m³) for Delhi, Lucknow, Chennai, Hyderabad and Bengaluru,
 ## Known limits
 
 - The data stops on 1 Jul 2020, so "next week" in the app means early July 2020.
-  For current data, use the OpenAQ loader (`python -m pulsecast.openaq`).
+  For current data, set `PULSECAST_DATA=live` and run `python run_pipeline.py --refresh` (see the README).
 - City values are averages of whichever stations reported that day, so a change
   in station count can shift the average a little.
 - 95 to 130 days per city have no reading (none for Delhi). Gaps of up to 3 days
