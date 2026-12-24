@@ -1,0 +1,18 @@
+# Data + forecasting
+pandas>=2.2
+numpy>=1.26
+duckdb>=1.1
+prophet>=1.1.5
+matplotlib>=3.8
+requests>=2.31
+
+# Dashboard
+streamlit>=1.46
+altair>=5.0
+
+# AI agent
+anthropic>=2.20
+python-dotenv>=1.0
+
+# Tests
+pytest>=8.0
